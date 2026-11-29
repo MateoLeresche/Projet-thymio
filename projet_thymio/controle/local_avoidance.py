@@ -11,8 +11,11 @@ Comment ça marche :
          un capteur de ce côté le voit encore                   -> on s'écarte en avançant, d'autant plus qu'il voit fort
          plus aucun capteur ne le voit                          -> on tourne doucement vers lui pour le retrouver
        Comme ça le robot fait le tour de l'objet.
-    3. Bug 2 : pendant qu'on contourne, si le robot retombe sur le segment du chemin qu'il suivait,
-       plus loin que l'endroit où il l'a quitté, et qu'il n'y a plus rien devant, on reprend le chemin.
+    3. Bug 2 : pendant qu'on contourne, si le robot retombe sur le chemin plus loin que l'endroit
+       où il l'a quitté, et qu'il n'y a plus rien devant, on reprend le chemin.
+       On regarde tout le reste du chemin, pas seulement le segment qu'on suivait : si l'obstacle
+       est dans un virage, le robot retombe souvent sur le segment d'après.
+       « Plus loin » se mesure en distance le long du chemin (comme Bug 2 qui compare la distance au but).
     4. Si on tourne autour trop longtemps sans retrouver le chemin, on abandonne et main.py
        redemande un chemin à Robin.
 
@@ -34,7 +37,7 @@ K_FOLLOW = 0.001         # rad/s par unité de capteur : plus le capteur voit fo
 R_ARC = 160.0            # quand on ne voit plus l'obstacle, on tourne vers lui sur un cercle de 16 cm de rayon
 # Réglages choisis en simulation avec 2 courbes de capteur (boîte blanche et obstacle de la démo)
 # et 13 obstacles de 2 à 4,5 cm de rayon, sur et à côté du chemin : aucun contact. À vérifier en vrai.
-LINE_TOLERANCE = 20.0    # à moins de 2 cm du segment du chemin on considère qu'on l'a retrouvé
+LINE_TOLERANCE = 20.0    # à moins de 2 cm d'un segment du chemin on considère qu'on l'a retrouvé
 MIN_PROGRESS = 50.0      # il faut avoir avancé d'au moins 5 cm le long du chemin (sinon on repart avant l'obstacle)
 MAX_CONTOUR_MM = 1500.0  # après 1,5 m de contournement sans retrouver le chemin on abandonne
 
@@ -60,28 +63,48 @@ def segment_position(pose, a, b):
     return along, math.hypot(x - px, y - py)
 
 
+def path_position(pose, points):
+    """Où est le robot par rapport au chemin points[0] -> points[1] -> ... -> but.
+
+    Renvoie une liste avec pour chaque segment k : (s, distance), où s = distance parcourue le long
+    du chemin depuis points[0] jusqu'au point du segment le plus proche du robot.
+    """
+    result = []
+    start_of_segment = 0.0
+    for a, b in zip(points[:-1], points[1:]):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        along, distance = segment_position(pose, a, b)
+        result.append((start_of_segment + min(max(along, 0.0), length), distance))
+        start_of_segment += length
+    return result
+
+
 class LocalAvoidance:
     """Utilisation :
         avoid = LocalAvoidance()
-        si obstacle_detected(prox) : avoid.start(prox, pose, follower.segment(pose))
+        si obstacle_detected(prox) : avoid.start(prox, pose, follower.path_ahead(pose))
         puis à chaque pas : v_left, v_right, fini = avoid.step(prox, pose)
-        quand fini vaut True : on reprend le chemin, sauf si avoid.gave_up (alors nouveau chemin)
+        quand fini vaut True : on reprend le chemin au segment avoid.rejoined_segment
+        (follower.skip(avoid.rejoined_segment)), sauf si avoid.gave_up (alors nouveau chemin)
     """
 
     def __init__(self):
         self.side = 1.0          # +1 obstacle gardé à gauche (on tourne à droite), -1 gardé à droite
-        self.segment = None      # segment du chemin qu'on suivait (a, b)
-        self.leave_along = 0.0   # où on a quitté le chemin (le long du segment)
+        self.points = None       # reste du chemin : point d'où on vient, point visé, ..., but
+        self.leave_s = 0.0       # où on a quitté le chemin (distance le long du chemin)
+        self.rejoined_segment = 0   # segment sur lequel on est retombé (0 = celui qu'on suivait)
         self.last_xy = None
         self.travelled = 0.0     # distance faite depuis le début du contournement
         self.gave_up = False
 
-    def start(self, prox, pose, segment):
+    def start(self, prox, pose, points):
         # on garde l'obstacle du côté où il est le plus visible
         left, right = prox[0] + prox[1], prox[3] + prox[4]
         self.side = 1.0 if left >= right else -1.0
-        self.segment = segment
-        self.leave_along, _ = segment_position(pose, *segment)
+        self.points = list(points)
+        a, b = self.points[0], self.points[1]
+        self.leave_s, _ = segment_position(pose, a, b)   # on suivait le premier segment
+        self.rejoined_segment = 0
         self.last_xy = (pose[0], pose[1])
         self.travelled = 0.0
         self.gave_up = False
@@ -99,10 +122,15 @@ class LocalAvoidance:
         away = -self.side        # omega > 0 tourne à gauche, donc obstacle à gauche -> omega < 0
 
         # 3. Bug 2 : est-ce qu'on est retombé sur le chemin, plus loin, avec rien devant ?
-        along, distance = segment_position(pose, *self.segment)
         nothing_ahead = max(prox[1:4]) < PROX_EXIT
-        if along > self.leave_along + MIN_PROGRESS and distance < LINE_TOLERANCE and nothing_ahead:
-            return 0.0, 0.0, True
+        if nothing_ahead:
+            for k, (s, distance) in enumerate(path_position(pose, self.points)):
+                # plus loin qu'au départ, mais pas plus loin que ce qu'on a roulé
+                # (sinon un chemin qui repasse au même endroit, comme le carré de la démo, nous trompe)
+                farther = self.leave_s + MIN_PROGRESS < s < self.leave_s + self.travelled
+                if farther and distance < LINE_TOLERANCE:
+                    self.rejoined_segment = k
+                    return 0.0, 0.0, True
 
         # 4. on tourne autour depuis trop longtemps
         if self.travelled > MAX_CONTOUR_MM:

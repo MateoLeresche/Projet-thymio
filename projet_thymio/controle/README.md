@@ -42,7 +42,7 @@ Après l'arrivée au but, ou pendant que le robot est soulevé, le robot reste a
 Tout est branché :
 
 - **Caméra de Sujith** (`vision.realtime.RealCamera`) : `vision(t)` renvoie un `PoseMeasurement` (position du **milieu entre les deux roues** en mm et rad, `t` = moment où l'image a été **prise**), et `vision.environment(goal)` renvoie la carte une seule fois au début.
-- **Planificateur de Robin** : `planner.set_environment(carte)`, puis `main.py` appelle `planner.plan(estimation, goal)` au départ et après un kidnapping. Après un obstacle imprévu on ne recalcule pas de chemin : le robot contourne l'obstacle et reprend le chemin de base quand il retombe dessus (Bug 2). On redemande un chemin seulement s'il a fait 1,5 m autour sans le retrouver.
+- **Planificateur de Robin** : `planner.set_environment(carte)`, puis `main.py` appelle `planner.plan(estimation, goal)` au départ et après un kidnapping. Après un obstacle imprévu on ne recalcule pas de chemin : le robot contourne l'obstacle et reprend le chemin de base quand il retombe dessus (Bug 2). On regarde tout le reste du chemin, pas seulement le segment qu'on suivait : avec un obstacle dans un virage, le robot retombe souvent sur le segment d'après (avant le 29/11 il tournait autour sans le voir). On redemande un chemin seulement s'il a fait 1,5 m autour sans le retrouver.
 - **Filtre de Matéo** : voir plus bas.
 
 En simulation (`--sim`) la caméra et la carte sont remplacées par `FakeCamera` et `fake_map` de `fake_modules.py`, donc pas besoin d'OpenCV pour la simulation et les tests.

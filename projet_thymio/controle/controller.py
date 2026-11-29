@@ -99,11 +99,15 @@ class PathFollower:
     def done(self):
         return self.index >= len(self.path)
 
-    def segment(self, pose):
-        """Segment du chemin qu'on suit en ce moment : du point d'avant au point visé.
+    def path_ahead(self, pose):
+        """Reste du chemin : le point d'avant (ou le robot au tout début), le point visé, ..., le but.
         Sert à l'évitement pour savoir quand on retombe sur le chemin."""
         a = self.path[self.index - 1] if self.index > 0 else (pose[0], pose[1])
-        return a, self.target
+        return [a] + self.path[self.index:]
+
+    def skip(self, segments):
+        """Après un contournement : on est retombé sur un segment plus loin, on vise directement sa fin."""
+        self.index = min(self.index + segments, len(self.path) - 1)
 
     def update(self, pose):
         # on saute les points déjà atteints (le premier c'est souvent là où le robot est déjà)

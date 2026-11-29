@@ -67,7 +67,7 @@ def run(robot, path, sim=None):
 
         if not avoiding and local_avoidance.obstacle_detected(reading.prox):
             avoiding = True
-            avoider.start(reading.prox, pose, follower.segment(pose))
+            avoider.start(reading.prox, pose, follower.path_ahead(pose))
             print(f"t={t:5.1f}s  obstacle -> contournement")
 
         led = LED_FOLLOW
@@ -78,6 +78,9 @@ def run(robot, path, sim=None):
                 led = LED_AVOID
             else:
                 avoiding = False         # retombé sur le carré (ou abandon) : on reprend le carré
+                if not avoider.gave_up:
+                    follower.skip(avoider.rejoined_segment)
+                    v_left, v_right, _ = follower.update(pose)
                 print(f"t={t:5.1f}s  fin du contournement -> retour au chemin")
 
         # 3. on envoie les vitesses au robot
