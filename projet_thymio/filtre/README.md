@@ -73,7 +73,7 @@ z_k     = x_k + v_k                         (la caméra mesure directement x, y,
 | Paramètre | Rôle | Origine |
 |---|---|---|
 | `TS` | pas de temps (0,1 s) | mesuré sur le vrai robot : 101 à 105 ms par pas |
-| `SIGMA_CAM` | écart-type caméra (x, y, theta) → `R` | **PLACEHOLDER, à fournir par Sujith** (robot immobile, ~200 images) |
+| `SIGMA_CAM` | écart-type caméra (x, y, theta) → `R` | mesuré : 0,265 mm, 1,271 mm, 0,0053 rad (200 images, robot immobile). Répétabilité seulement, précision absolue à vérifier
 | `SIGMA_V`, `SIGMA_W` | bruit sur la commande | mesuré : 3,6 mm/s et 0,075 rad/s (vitesse mesurée à 227 unités, voir journal de calibration) |
 | `Q_FLOOR` | bruit de modèle non expliqué | **PLACEHOLDER, à régler** |
 | `NIS_GATE`, `N_KIDNAP` | rejet de mesure et détection de kidnapping | χ² 99 % à 3 ddl ; 20 rejets de suite |
