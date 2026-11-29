@@ -247,7 +247,7 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
 
         if not avoiding and local_avoidance.obstacle_detected(reading.prox):
             avoiding = True
-            avoider.start(reading.prox, pose, follower.segment(pose))
+            avoider.start(reading.prox, pose, follower.path_ahead(pose))
             print(f"t={now - t0:5.1f}s  obstacle -> contournement (capteurs avant : {list(reading.prox[:5])})")
 
         led = LED_FOLLOW
@@ -261,8 +261,10 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
                 need_path = True         # on a tourné autour sans retrouver le chemin : on en redemande un
                 print(f"t={now - t0:5.1f}s  chemin pas retrouvé -> nouveau chemin")
             else:
-                avoiding = False         # on est retombé sur le chemin : on le reprend
-                print(f"t={now - t0:5.1f}s  chemin retrouvé -> on le reprend")
+                avoiding = False         # on est retombé sur le chemin : on le reprend là où on est
+                follower.skip(avoider.rejoined_segment)
+                v_left, v_right, _ = follower.update(pose)
+                print(f"t={now - t0:5.1f}s  chemin retrouvé (segment +{avoider.rejoined_segment}) -> on le reprend")
 
         # 5. On envoie tout au robot
         robot.set_motors(v_left, v_right)

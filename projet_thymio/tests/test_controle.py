@@ -256,3 +256,35 @@ def test_contour_leaves_when_back_on_path():
     assert not avoid.step(nothing, (120.0, -60.0, 0.0))[2]  # écarté du chemin : on continue
     assert avoid.step(nothing, (300.0, 5.0, 0.0))[2]        # retombé sur le chemin plus loin : fini
     assert not avoid.gave_up
+
+
+def test_contour_rejoins_next_segment_after_corner():
+    """Obstacle dans un virage : on retombe sur le segment d'après, il faut le reconnaître aussi."""
+    avoid = local_avoidance.LocalAvoidance()
+    nothing = [0, 0, 0, 0, 0, 0, 0]
+    path = [(0.0, 0.0), (400.0, 0.0), (400.0, 400.0)]       # virage à gauche en (400, 0)
+    avoid.start([0, 0, 1500, 0, 0, 0, 0], (360.0, 0.0, 0.0), path)
+    assert not avoid.step(nothing, (450.0, -40.0, 0.0))[2]  # on passe à droite de l'obstacle
+    assert not avoid.step(nothing, (480.0, 60.0, 1.6))[2]
+    assert avoid.step(nothing, (405.0, 120.0, 2.5))[2]      # sur le 2e segment, plus loin : fini
+    assert avoid.rejoined_segment == 1
+    follower = controller.PathFollower(path)
+    follower.index = 1
+    follower.skip(avoid.rejoined_segment)
+    assert follower.target == (400.0, 400.0)                # on ne revient pas au virage
+
+
+def test_main_loop_obstacle_in_corner(capsys):
+    """Bug vu en vrai : obstacle pile dans un virage, le robot tournait autour sans reprendre le chemin."""
+    from controle import main
+    corner, goal = (400.0, 100.0), (700.0, 500.0)
+
+    def plan(estimate, goal):
+        return Path(t=estimate.t, waypoints=[(estimate.x, estimate.y), corner, goal], valid=True)
+
+    robot = SimThymio(start_pose=(100.0, 100.0, 0.0), obstacles=[(400.0, 100.0, 25.0)], seed=1)
+    main.run(robot, main.FakeCamera(robot), plan, goal, lambda: robot.t, robot, max_duration=30)
+    printed = capsys.readouterr().out
+    assert "chemin pas retrouvé" not in printed
+    assert "arrivé" in printed
+    assert math.hypot(robot.true_pose[0] - goal[0], robot.true_pose[1] - goal[1]) < 30
