@@ -30,6 +30,9 @@ import argparse
 import math
 import time
 
+from arrow import now
+from matplotlib.pylab import record
+
 from filtre.filter_node import FilterNode
 from controle import controller, local_avoidance, messages, thymio
 from controle.fake_modules import FakeCamera, StartOnlyCamera, fake_map, straight_line_plan
@@ -69,7 +72,7 @@ def update_prediction_status(image, image_is_new, missed_frames, prediction_acti
     return missed_frames, prediction_active, recovery_frames
 
 
-def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=None):
+def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=None, record=None):
     """La boucle. Renvoie un journal [(t, pose estimée ou None, vraie pose ou None), ...] pour les figures."""
     kalman = FilterNode()
     follower = controller.PathFollower()
@@ -85,6 +88,7 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
     last_stop_reason = None
     goal_reached = False
     log = []
+    rec = []              # [t, v, omega, x_cam, y_cam, theta_cam] à chaque pas
     step_times = []       # vraie durée de chaque pas, pour voir si la caméra ralentit la boucle
     max_front = 0         # plus grande valeur vue par les 5 capteurs avant pendant l'essai
     t0 = clock()
@@ -150,6 +154,15 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
         image_is_new = image is not None and image.t != last_image_t
         if image_is_new:
             last_image_t = image.t
+
+        # --- enregistrement pour calibrer Q_floor ---
+        u = messages.control_input(now, reading.v_left, reading.v_right)
+        if image_is_new and image.visible:
+            z = [image.x, image.y, image.theta]
+        else:
+            z = [None, None, None]
+        rec.append([now - t0, u.v, u.omega, *z])
+
         missed_camera_frames, prediction_active, recovery_camera_frames = update_prediction_status(
             image, image_is_new, missed_camera_frames, prediction_active, recovery_camera_frames,
         )
@@ -267,6 +280,11 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
         # si les pas durent plus de 0,1 s le robot réagit en retard (obstacles vus trop tard, virages trop larges)
         mean_ms = 1000 * sum(step_times) / len(step_times)
         print(f"durée d'un pas : moyenne {mean_ms:.0f} ms, max {1000 * max(step_times):.0f} ms (il faudrait 100 ms)")
+    if record:
+        import json
+        with open(record, "w") as f:
+            json.dump(rec, f)
+        print(f"enregistrement : {record} ({len(rec)} pas)")
     return log
 
 
@@ -399,6 +417,7 @@ def main():
     parser.add_argument("--goal", nargs=2, type=float, default=None, help="but x y en mm")
     parser.add_argument("--start", nargs=3, type=float, default=(0.0, 0.0, 0.0),
                         help="--odometrie : pose de départ x y theta (mm, mm, rad)")
+    parser.add_argument("--record", default=None, help="enregistrer v, omega et la caméra pour calibrer Q_floor (ex. data/reel/qfloor_1.json)")
     parser.add_argument("--plot", default=None, help="enregistrer la figure (ex. data/main.png)")
     parser.add_argument("--prox-enter", type=int, default=None,
                         help="seuil d'évitement pour un autre Thymio ou obstacle (voir calibration prox), 1000 par défaut")
@@ -450,7 +469,7 @@ def main():
         plan = planner.plan
 
     try:
-        log = run(robot, vision, plan, goal, clock, sim, scenario)
+        log = run(robot, vision, plan, goal, clock, sim, scenario, record=args.record)
     finally:
         robot.close()
         if hasattr(vision, "close"):     # seulement la vraie caméra
