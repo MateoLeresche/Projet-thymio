@@ -21,9 +21,10 @@ def test_nominal_is_consistent():
 
 
 def test_filter_beats_raw_camera_noise():
-    # l'estimation doit etre meilleure que la mesure brute (sigma_cam = 2 mm en x et y)
+    # l'estimation doit etre meilleure que la mesure brute
+    raw = np.sqrt(params.R[0, 0] + params.R[1, 1])
     res = mc()
-    assert np.mean([r["rmse_pos_mm"] for r in res]) < 2.0 * np.sqrt(2)
+    assert np.mean([r["rmse_pos_mm"] for r in res]) < raw
 
 
 def test_short_dropout_stays_consistent():
