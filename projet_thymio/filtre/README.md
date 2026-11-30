@@ -8,7 +8,7 @@ Les autres modules n'ont besoin de connaître que **`FilterNode`** et les struct
 
 | Fichier | À quoi il sert |
 |---|---|
-| `filter_node.py` | **Le seul fichier à utiliser.** Reçoit `ControlInput` et `PoseMeasurement`, renvoie `PoseEstimate`. Gère aussi le rejet des mesures aberrantes, la détection de kidnapping et la compensation du retard caméra. |
+| `filter_node.py` | **Le seul fichier à utiliser.** Reçoit `ControlInput` et `PoseMeasurement`, renvoie `PoseEstimate`. Gère le rejet des mesures aberrantes et la compensation du retard caméra. |
 | `kalman.py` | Les maths du filtre (prédiction, correction, innovation). Ne connaît ni la caméra, ni tdmclient, ni `interfaces.py`. |
 | `angles.py` | `wrap(a)` : ramène un angle dans [-π, π]. |
 | `params.py` | Les paramètres du filtre (bruit caméra, bruit de commande, Q, seuils). |
@@ -65,7 +65,7 @@ z_k     = x_k + v_k                         (la caméra mesure directement x, y,
 ## Mesures aberrantes, kidnapping, retard
 
 - **Rejet des aberrations** : à chaque mesure on calcule le NIS (innovation normalisée par `S`). Au-dessus de `NIS_GATE` (11,34, χ² à 3 ddl, 99 %) la mesure n'est pas utilisée.
-- **Kidnapping** : après `N_KIDNAP = 20` rejets consécutifs (environ 2 s à 10 Hz), le filtre se réinitialise sur la mesure caméra et publie `kidnapped = True` pendant ce pas. Ce délai réduit les faux déclenchements dus à quelques mesures bruitées. Un QR caché, lui, n'est **pas** un kidnapping (pas de mesure, donc pas de rejet). Ça ne marche que si la caméra voit le robot après avoir été déplacé. Côté contrôle, le robot soulevé est aussi détecté avec les capteurs de sol (`thymio.is_lifted`).
+- **Kidnapping** : le filtre ne déclare plus de kidnapping à partir des mesures caméra. Une mesure dont le NIS dépasse `NIS_GATE` est rejetée, mais ne réinitialise pas le filtre. Dans le contrôle réel, le soulèvement est détecté par les capteurs de sol (`thymio.is_lifted`); à la repose, le filtre et le chemin sont réinitialisés.
 - **Retard caméra** : le filtre garde 2 s d'historique (états, covariances, commandes). Une mesure datée de `t` est appliquée à l'état de cet instant, puis les prédictions suivantes sont rejouées jusqu'à maintenant. Efficace jusqu'à environ 0,2 s de retard, au-delà la précision se dégrade (voir `compare_latence.py`). Désactivable avec `FilterNode(compensate=False)`.
 
 ## Paramètres (`params.py`)
@@ -73,10 +73,10 @@ z_k     = x_k + v_k                         (la caméra mesure directement x, y,
 | Paramètre | Rôle | Origine |
 |---|---|---|
 | `TS` | pas de temps (0,1 s) | mesuré sur le vrai robot : 101 à 105 ms par pas |
-| `SIGMA_CAM` | écart-type caméra (x, y, theta) → `R` | mesuré : 0,265 mm, 1,271 mm, 0,0053 rad (200 images, robot immobile). Répétabilité seulement, précision absolue à vérifier
+| `SIGMA_CAM` | écart-type caméra (x, y, theta) → `R` | mesuré avec la nouvelle caméra : 0,092057 mm, 0,092102 mm, 0,000440 rad (200 images, robot immobile, répétabilité seulement) |
 | `SIGMA_V`, `SIGMA_W` | bruit sur la commande | mesuré : 3,6 mm/s et 0,075 rad/s (vitesse mesurée à 227 unités, voir journal de calibration) |
 | `Q_FLOOR` | bruit de modèle non expliqué | **PLACEHOLDER, à régler** |
-| `NIS_GATE`, `N_KIDNAP` | rejet de mesure et détection de kidnapping | χ² 99 % à 3 ddl ; 20 rejets de suite |
+| `NIS_GATE` | rejet de mesure aberrante | χ² 99 % à 3 ddl |
 
 Tous les paramètres peuvent être surchargés pour un test :
 
@@ -101,13 +101,13 @@ Un filtre est **cohérent** si, sur de nombreux essais :
 - NIS moyen ≈ 3 (innovations compatibles avec `S`),
 - couverture ±3σ ≈ 99,7 %.
 
-Cas testés : caméra à 10 Hz et 2 Hz, QR caché 2 s et 5 s, odométrie seule, `Q` ou `R` trop petits (NEES ≫ 3), kidnapping, pas de fausse alarme en nominal, retard de 0,2 s avec et sans compensation.
+Cas testés : caméra à 10 Hz et 2 Hz, QR caché 2 s et 5 s, odométrie seule, `Q` ou `R` trop petits (NEES ≫ 3), rejets caméra sans déclaration de kidnapping, retard de 0,2 s avec et sans compensation.
 
 ## Limites connues
 
-- `SIGMA_CAM` et `Q_FLOOR` sont des placeholders : tant qu'ils ne sont pas mesurés, les NEES/NIS de la simulation valent pour des paramètres choisis, pas pour la vraie caméra.
+- `Q_FLOOR` est encore un placeholder : tant qu'il n'est pas mesuré, les NEES/NIS de la simulation valent pour des paramètres choisis, pas pour la vraie odométrie.
 - Le simulateur suppose un bruit gaussien et des mesures caméra indépendantes ; la vraie caméra peut avoir des erreurs systématiques (homographie, décalage du QR).
-- La détection de kidnapping dépend de la caméra : sans mesure visible après le déplacement, le filtre ne peut pas le voir.
+- Le filtre seul ne détecte pas un déplacement imprévu; dans le contrôle réel, le soulèvement est détecté par les capteurs de sol.
 
 ## Pour chacun
 
@@ -119,5 +119,5 @@ Cas testés : caméra à 10 Hz et 2 Hz, QR caché 2 s et 5 s, odométrie seule, 
 
 ## Changements récents (28/11/2026)
 
-- Le signal de kidnapping par mesures caméra aberrantes demande maintenant 20 rejets consécutifs (environ 2 s à 10 Hz), afin d'éviter qu'un écart bref déclenche une fausse alarme.
+- La détection de kidnapping par rejets caméra a été retirée; le contrôle s'appuie sur les capteurs de sol pour détecter le soulèvement.
 - La prédiction en absence de mesure reste disponible dans `PoseEstimate`, avec sa covariance `P`; la commande peut s'arrêter selon le seuil de sécurité sans interrompre le calcul du filtre.

@@ -31,7 +31,7 @@ def _position_uncertainty_ellipse(estimate, pixels_per_mm):
 class RealCamera:
     """Caméra réelle utilisée par la boucle de contrôle."""
 
-    def __init__(self, camera_index=0):
+    def __init__(self, camera_index=1):
         # 1. Ouvrir la webcam avec l'API AVFoundation sur macOS
         self.capture = cv2.VideoCapture(camera_index, cv2.CAP_AVFOUNDATION)
         if not self.capture.isOpened():
@@ -158,7 +158,8 @@ class RealCamera:
         # 1. Appliquer la conversion inverse des millimetres en pixels
         return mm_to_pixel(x, y)
 
-    def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False):
+    def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False,
+                       waypoints_passed=None, wheel_speeds=None):
         # Dimensions de la fenetre : zones gauche, droite et panneau inferieur
         main_width = 1400
         main_height = 800
@@ -232,8 +233,6 @@ class RealCamera:
                 cv2.ellipse(overlay, pose_px, axes, angle, 0, 360, (180, 220, 255), -1)
                 cv2.addWeighted(overlay, 0.28, model, 0.72, 0, model)
                 cv2.ellipse(model, pose_px, axes, angle, 0, 360, (180, 80, 0), 2)
-                cv2.putText(model, "95%", (pose_px[0] + axes[0] + 4, pose_px[1]),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.45, (120, 50, 0), 1)
             cv2.circle(model, pose_px, 16, (180, 0, 180), -1)
             arrow_length = 38
             arrow_end = (
@@ -257,19 +256,22 @@ class RealCamera:
             status = "ROBOT : DETECTE" if robot_detected else "ROBOT : ATTENTE DE MESURE"
             position = "Position : non disponible"
             theta_text = "Theta : non disponible"
-            measurement_text = "Camera : robot detecte" if robot_detected else "Camera : aucune mesure"
             path_text = "Chemin : non calcule"
             status_color = (0, 200, 0) if robot_detected else (0, 180, 255)
         else:
             status = "ROBOT : PREDICTING" if prediction_active else "ROBOT : DETECTE"
             position = f"Position : x={estimate.x:.1f} mm, y={estimate.y:.1f} mm"
             theta_text = f"Theta : {estimate.theta:.3f} rad"
-            measurement_text = (
-                "Camera : prediction seule" if prediction_active else "Camera : mesure caméra"
-            )
-            path_text = "Chemin : non calcule" if path is None else (
-                "Chemin : valide" if path.valid else "Chemin : invalide"
-            )
+            if path is None:
+                path_text = "Chemin : non calcule"
+            elif not path.valid:
+                path_text = "Chemin : invalide"
+            else:
+                waypoint_count = len(path.waypoints)
+                path_text = f"Chemin : valide"
+                if waypoints_passed is not None:
+                    passed = min(waypoints_passed, waypoint_count)
+                    path_text += f" |waypoints: {passed}/{waypoint_count}"
             status_color = (0, 180, 255) if prediction_active else (0, 200, 0)
             if estimate.kidnapped:
                 status = "ROBOT : KIDNAPPING DETECTE"
@@ -281,9 +283,12 @@ class RealCamera:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
         cv2.putText(interface, theta_text, (500, status_y + 78),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
-        cv2.putText(interface, measurement_text, (760, status_y + 38),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
         cv2.putText(interface, path_text, (760, status_y + 78),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
+        wheel_text = "Roues : non disponibles" if wheel_speeds is None else (
+            f"Roues : G={wheel_speeds[0]:.1f}, D={wheel_speeds[1]:.1f} mm/s"
+        )
+        cv2.putText(interface, wheel_text, (760, status_y + 38),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
         cv2.putText(interface, "q : quitter", (1200, status_y + 78),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (180, 180, 180), 2)

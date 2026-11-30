@@ -49,7 +49,7 @@ En simulation (`--sim`) la caméra et la carte sont remplacées par `FakeCamera`
 
 Sur le vrai robot sans caméra (`--odometrie`) on n'a pas de carte, donc on garde la ligne droite (`straight_line_plan`).
 
-Le filtre (`filtre.filter_node.FilterNode`) est déjà le vrai. À chaque pas, `main.py` fait `on_control`, puis `on_measurement` **seulement si c'est une nouvelle image** (on compare le `t` de l'image avec la précédente, donc Sujith peut redonner la même image tant qu'il n'y en a pas de nouvelle), puis `step(time.monotonic())`. Tant que le filtre n'a pas vu le QR une première fois, `step` renvoie `None` et le robot reste arrêté. Le kidnapping est vu de deux façons : les capteurs de sol (robot soulevé, `thymio.is_lifted`) ou le filtre de Matéo (`kidnapped=True` quand la caméra ne colle plus à la prédiction 20 fois de suite). Dans les deux cas le robot s'arrête et on redemande un chemin. Quand il est reposé on crée un nouveau `FilterNode`, qui reprend la position de la prochaine image.
+Le filtre (`filtre.filter_node.FilterNode`) est déjà le vrai. À chaque pas, `main.py` fait `on_control`, puis `on_measurement` **seulement si c'est une nouvelle image** (on compare le `t` de l'image avec la précédente, donc Sujith peut redonner la même image tant qu'il n'y en a pas de nouvelle), puis `step(time.monotonic())`. Tant que le filtre n'a pas vu le QR une première fois, `step` renvoie `None` et le robot reste arrêté. Le soulèvement est détecté par les capteurs de sol (`thymio.is_lifted`) : le robot s'arrête, puis quand il est reposé on crée un nouveau `FilterNode` et on redemande un chemin. Le filtre rejette toujours les mesures caméra aberrantes, mais ne déclare plus de kidnapping.
 
 ## Pour chacun
 
@@ -85,4 +85,4 @@ Le filtre (`filtre.filter_node.FilterNode`) est déjà le vrai. À chaque pas, `
 - À l'arrivée au but, les moteurs restent arrêtés mais la boucle continue; `q` dans l'interface ou `Ctrl+C` dans le terminal permet de quitter.
 - La capture caméra continue pendant que le robot est soulevé. Après repose, le filtre et le chemin sont réinitialisés, puis le robot reprend vers le but.
 - Le compteur de perte caméra compte les nouvelles images : le mode « PREDICTING » s'affiche après 10 images manquées et revient à l'état caméra après 3 détections consécutives.
-- Le filtre confirme un kidnapping après 20 mesures aberrantes consécutives.
+- Le filtre confirme un kidnapping après 10 mesures aberrantes consécutives (environ 1 s à 10 Hz).

@@ -79,4 +79,4 @@ Toute valeur mesurée (facteur Thymio → mm/s, empattement, bruit caméra, Q, t
 - La boucle de contrôle reste active après l'arrivée au but, avec les moteurs arrêtés; elle continue également à actualiser la caméra pendant un soulèvement.
 - Après repose du robot, le filtre et le chemin sont réinitialisés pour reprendre vers le but.
 - L'interface distingue la détection caméra de la prédiction, affiche une zone d'incertitude à 95 % pendant la prédiction, et retarde cet état après des images consécutives manquées.
-- La confirmation d'un kidnapping par le filtre demande maintenant 20 mesures aberrantes consécutives.
+- Le soulèvement du robot est détecté par les capteurs de sol; le filtre ne déclare plus de kidnapping à partir des rejets caméra.

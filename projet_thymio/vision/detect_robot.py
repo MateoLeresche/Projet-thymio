@@ -102,7 +102,7 @@ def detect_robot(img, detector, t=None):
 
 if __name__ == "__main__":
 
-    cap = cv2.VideoCapture(0, cv2.CAP_AVFOUNDATION)
+    cap = cv2.VideoCapture(1, cv2.CAP_AVFOUNDATION)
 
     if not cap.isOpened():
         print("Impossible d'ouvrir la webcam")

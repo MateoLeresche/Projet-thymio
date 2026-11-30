@@ -129,7 +129,8 @@ def test_prediction_remains_visible_when_camera_is_hidden_and_filter_stops(monke
                 return PoseMeasurement(t=t, visible=False)
             return camera(t)
 
-        def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False):
+        def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False,
+                           waypoints_passed=None, wheel_speeds=None):
             displayed.append((estimate, robot_detected, prediction_active))
             return -1
 
@@ -160,7 +161,8 @@ def test_repeated_camera_frame_does_not_advance_prediction_threshold(monkeypatch
                 return camera(t)
             return PoseMeasurement(t=0.1, visible=False)
 
-        def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False):
+        def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False,
+                           waypoints_passed=None, wheel_speeds=None):
             displayed.append(prediction_active)
             return -1
 

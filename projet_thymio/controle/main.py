@@ -128,6 +128,8 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
                     None, current_path, goal,
                     robot_detected=not prediction_active,
                     prediction_active=prediction_active,
+                    waypoints_passed=follower.index,
+                    wheel_speeds=(reading.v_left, reading.v_right),
                 )
                 if key == ord("q"):
                     robot.set_motors(0.0, 0.0)
@@ -192,6 +194,8 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
                     estimate, current_path, goal,
                     robot_detected=not prediction_active,
                     prediction_active=prediction_active,
+                    waypoints_passed=follower.index,
+                    wheel_speeds=(reading.v_left, reading.v_right),
                 )
                 if key == ord("q"):
                     robot.set_motors(0.0, 0.0)
@@ -220,6 +224,8 @@ def run(robot, vision, plan, goal, clock, sim=None, scenario=None, max_duration=
                 estimate, current_path, goal,
                 robot_detected=not prediction_active,
                 prediction_active=prediction_active,
+                waypoints_passed=follower.index,
+                wheel_speeds=(reading.v_left, reading.v_right),
             )
             if key == ord("q"):
                 robot.set_motors(0.0, 0.0)

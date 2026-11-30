@@ -37,7 +37,7 @@ Les valeurs marquées **[À CONFIRMER]** sont à trancher en équipe. Les struct
 | QR caché | `visible=False` ; le filtre prédit seulement, P grandit |
 | QR retrouvé | le filtre corrige avec la mesure |
 | Pas de mesure > 5 s **[À CONFIRMER]** | P dépasse un seuil, P4 arrête le robot |
-| Kidnapping | `kidnapped=True`, réinitialisation sur la caméra, P3 replanifie |
+| Robot soulevé | détecté par les capteurs de sol; arrêt, puis réinitialisation du filtre et replanification à la repose |
 | Aucun chemin | `Path.valid=False`, P4 ne bouge pas |
 | Obstacle imprévu (IR) | évitement local par P4 ; le `ControlInput` reflète le mouvement réel |
 
@@ -47,8 +47,8 @@ Les valeurs marquées **[À CONFIRMER]** sont à trancher en équipe. Les struct
 |---|---|---|---|---|
 | Facteur Thymio → mm/s | 0,337 mm/s par unité (0,353 à 35 mm/s) | ligne droite à 227 unités (≈ 80 mm/s) mesurée à la règle, vérifié avec la boucle principale : 390 mm à la règle, 388 estimés | 19/11/2026 | Matéo + Matthieu |
 | Empattement L (mm) | 96,5 | rotation sur place à ±227 unités pendant 8 s, angle réel mesuré sur photo (720° ± 2°) | 19/11/2026 | Matthieu |
-| Bruit caméra σx, σy (mm) | 0,265 ; 1,271 | écart-type sur 200 images, robot immobile (`python -m vision.detect_robot`). Répétabilité seulement | 20/11/2026 | Sujith |
-| Bruit caméra σθ (rad) | 0,0053 | idem, écart-type circulaire sur θ | 20/11/2026 | Sujith |
+| Bruit caméra σx, σy (mm) | 0,092057 ; 0,092102 | écart-type sur 200 images, robot immobile, caméra index 1 (`python -m vision.detect_robot`). Répétabilité seulement | 30/11/2026 | Sujith |
+| Bruit caméra σθ (rad) | 0,000440 | idem, écart-type circulaire sur θ | 30/11/2026 | Sujith |
 | σ_v, σ_ω (bruit commande) | σ_v ≈ 3,6 mm/s, σ_ω ≈ 0,075 rad/s | écart-type des vitesses **mesurées** (motor.speed) à 227 unités : ≈ 5 mm/s par roue en ligne droite et en rotation, puis σ_v = σ_roue/√2, σ_ω = √2·σ_roue/L | 19/11/2026 | Matéo (mesures Matthieu) |
 | Q plancher | | | | Matéo |
 | Taille de cellule (mm) | | | | Robin + Matthieu |

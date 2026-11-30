@@ -24,8 +24,6 @@ class FilterNode:
         self.last_t = None
         self.pending_z = None
         self.nis_gate = params.NIS_GATE
-        self.n_kidnap = params.N_KIDNAP
-        self.n_reject = 0
         self.use_jacobian = use_jacobian
         self.compensate = compensate
         self.hist = []
@@ -60,7 +58,7 @@ class FilterNode:
             self.hist.pop(0)                             # on garde 2 s d'historique
 
         # 3. correction si une mesure visible est arrivee (sinon : prediction seule)
-        used, kidnapped = False, False
+        used = False
         self.last_nis = None
         m, self.pending_z = self.pending_z, None
         if m is not None and m.visible:
@@ -68,18 +66,10 @@ class FilterNode:
             nis, ok = self._correct(z, m.t)
             self.last_nis = nis
             if ok:
-                used, self.n_reject = True, 0
-            else:
-                self.n_reject += 1
-                if self.n_reject >= self.n_kidnap:
-                    self.kf = KalmanFilter(z, self.R, self.sigma_v, self.sigma_w,
-                                   self.q_floor, use_jacobian=self.use_jacobian)
-                    self.hist = []
-                    self.n_reject = 0
-                    used, kidnapped = True, True
+                used = True
         if self.hist:
             self.hist[-1][1], self.hist[-1][2] = self.kf.x.copy(), self.kf.P.copy()
-        return self._publish(t_now, used, kidnapped)
+        return self._publish(t_now, used)
                
     def _index_at(self, t):
         """Entrée d'historique la plus proche de l'instant t, ou None si trop ancienne."""

@@ -157,7 +157,7 @@ Il affiche ensuite les mesures `x`, `y`, `theta`, les trois ecarts-types et une 
 Valeurs actuellement mesurees :
 
 ```python
-SIGMA_CAM = np.array([0.264850, 1.271449, 0.005302])
+SIGMA_CAM = np.array([0.092057, 0.092102, 0.000440])
 R = np.diag(SIGMA_CAM ** 2)
 ```
 
