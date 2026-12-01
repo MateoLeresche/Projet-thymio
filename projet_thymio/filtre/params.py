@@ -8,7 +8,7 @@ import numpy as np
 TS = 0.1                                   # s [Mesuré à 101 à 105 ms par pas sur le thymio, le 19/11/2026]
 
 # Bruit camera (a fournir par P1 : ecart-type robot immobile, ~200 images)
-SIGMA_CAM = np.array([0.2, 0.2, 0.02])  # mm, mm, rad [Caméra index 1, 200 images, 30/11/2026]
+SIGMA_CAM = np.array([0.1, 0.1, 0.0005])  # mm, mm, rad [Caméra index 1, 200 images, 30/11/2026]
 R = np.diag(SIGMA_CAM ** 2)
 
 # Bruit sur la commande (a mesurer : allers de longueur connue, rotations de 90 deg)
