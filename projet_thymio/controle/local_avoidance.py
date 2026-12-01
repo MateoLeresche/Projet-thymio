@@ -34,7 +34,7 @@ PROX_FRONT = 2000        # obstacle devant plus fort que ça : on tourne sur pla
 V_AVOID = 60.0           # vitesse d'avance pendant le contournement, en mm/s
 OMEGA_TURN = 1.5         # rotation sur place quand l'obstacle est devant, en rad/s
 K_FOLLOW = 0.001         # rad/s par unité de capteur : plus le capteur voit fort, plus on s'écarte
-R_ARC = 15.0            # quand on ne voit plus l'obstacle, on tourne vers lui sur un cercle de 16 cm de rayon
+R_ARC = 16.0            # quand on ne voit plus l'obstacle, on tourne vers lui sur un cercle de 16 cm de rayon
 # Réglages choisis en simulation avec 2 courbes de capteur (boîte blanche et obstacle de la démo)
 # et 13 obstacles de 2 à 4,5 cm de rayon, sur et à côté du chemin : aucun contact. À vérifier en vrai.
 LINE_TOLERANCE = 20.0    # à moins de 2 cm d'un segment du chemin on considère qu'on l'a retrouvé
