@@ -18,7 +18,8 @@ from typing import List
 
 from controle import motion_model
 
-LED_BRIGHTNESS = 0.2            # LEDs du dessus à 20 % : à fond elles éclairent le marqueur ArUco et la caméra le lit mal
+LED_BRIGHTNESS = 0.05           # LEDs du dessus à 5 % : à fond elles éclairent le marqueur ArUco et la caméra le lit mal
+                                # (32 -> 2 et 12 -> 1, plus bas l'orange devient rouge)
 GROUND_LIFTED_THRESHOLD = 100   # capteurs de sol : soulevé de 5 cm ça donne 63 et 42, posé sur la table 914 et 588
 
 # Petit programme Aseba qu'on met sur le Thymio. Toutes les 50 ms il envoie lui même
