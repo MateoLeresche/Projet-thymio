@@ -11,7 +11,7 @@ from .calibration import ARENA_WIDTH_MM, ARENA_HEIGHT_MM, pixel_to_mm
 
 
 MIN_OBSTACLE_AREA = 500
-OBSTACLE_GRAY_THRESHOLD = 100
+OBSTACLE_GRAY_THRESHOLD = 80
 
 
 def create_aruco_detector():

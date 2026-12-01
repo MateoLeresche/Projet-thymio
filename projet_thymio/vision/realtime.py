@@ -12,10 +12,6 @@ from .perspective import calculate_perspective, correct_perspective
 from .detect_goal import detect_red_goal
 from .calibration import ARENA_WIDTH_MM, ARENA_HEIGHT_MM, mm_to_pixel, pixel_to_mm
 
-# Retard entre la prise réelle de l'image et le retour de capture.read() (buffer, USB...).
-# À mesurer sur le vrai robot. Le filtre (filter_node.py) utilise ce temps pour recaler la mesure.
-CAMERA_LATENCY = 0.15   # s
-
 def _position_uncertainty_ellipse(estimate, pixels_per_mm):
     """Return OpenCV ellipse axes and angle for a 95% 2D position region."""
     covariance = np.asarray(estimate.P[:2, :2], dtype=float)
@@ -79,8 +75,8 @@ class RealCamera:
         if not ret:
             return PoseMeasurement(t=t, visible=False)
 
-       # 2. Noter l'instant de capture pour le filtre (moment où l'image a vraiment été prise)
-        t_capture = time.monotonic() - CAMERA_LATENCY
+       # 2. Noter l'instant de capture pour le filtre 
+        t_capture = time.monotonic()
 
         # 3. Transformer l'image en vue de dessus
         corrected = correct_perspective(frame, self.perspective)
