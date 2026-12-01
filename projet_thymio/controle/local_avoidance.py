@@ -27,14 +27,14 @@ import math
 from controle import motion_model
 
 # Réglages (PROX_ENTER et PROX_EXIT mesurés sur notre robot, voir mesures_reelles.md)
-PROX_ENTER = 800        # on commence à contourner dès qu'un capteur voit nettement quelque chose
+PROX_ENTER = 900        # on commence à contourner dès qu'un capteur voit nettement quelque chose
                          # (l'obstacle de la démo ne dépasse jamais 2300, même collé : 1239 à 6 cm, 0 à 8 cm)
 PROX_EXIT = 300          # en dessous le capteur ne voit plus rien (il renvoie 0 au delà de 13 cm environ)
 PROX_FRONT = 2000        # obstacle devant plus fort que ça : on tourne sur place
 V_AVOID = 60.0           # vitesse d'avance pendant le contournement, en mm/s
 OMEGA_TURN = 1.5         # rotation sur place quand l'obstacle est devant, en rad/s
 K_FOLLOW = 0.001         # rad/s par unité de capteur : plus le capteur voit fort, plus on s'écarte
-R_ARC = 12.0            # quand on ne voit plus l'obstacle, on tourne vers lui sur un cercle de 16 cm de rayon
+R_ARC = 14.0            # quand on ne voit plus l'obstacle, on tourne vers lui sur un cercle de 16 cm de rayon
 # Réglages choisis en simulation avec 2 courbes de capteur (boîte blanche et obstacle de la démo)
 # et 13 obstacles de 2 à 4,5 cm de rayon, sur et à côté du chemin : aucun contact. À vérifier en vrai.
 LINE_TOLERANCE = 20.0    # à moins de 2 cm d'un segment du chemin on considère qu'on l'a retrouvé
