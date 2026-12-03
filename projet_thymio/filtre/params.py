@@ -7,7 +7,7 @@ import numpy as np
 TS = 0.1                                   # s      [measured on the Thymio: 101 to 105 ms per step, 19/11/2026]
 
 # Camera noise: standard deviation with the robot standing still (~200 images)
-SIGMA_CAM = np.array([0.1, 0.1, 0.0005])   # mm, mm, rad  [camera index 1, 200 images, 30/11/2026]
+SIGMA_CAM = np.array([ 0.092057, 0.092102, 0.000440])   # mm, mm, rad  [camera index 1, 200 images, 30/11/2026]
 R = np.diag(SIGMA_CAM ** 2)
 
 # Noise on the measured wheel speeds (sigma of one wheel ~5 mm/s, at 227 Thymio units)

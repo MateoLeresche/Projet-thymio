@@ -74,14 +74,4 @@ def detect_red_goal(img):
         24,
         3,
     )
-    cv2.putText(
-        result,
-        f"Goal: {x:.1f}, {y:.1f} mm",
-        (20, 100),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.65,
-        (0, 255, 255),
-        2,
-    )
-
     return result, (x, y), (px, py, radius)

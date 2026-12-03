@@ -72,7 +72,7 @@ def detect_obstacles(img, detector):
                 center = np.mean(points, axis=0)
 
                 expanded_points = (
-                    center + (points - center) * 1.5
+                    center + (points - center) * 2 #suppresion bordure + ombre
                 ).astype(np.int32)
 
                 cv2.fillConvexPoly(
