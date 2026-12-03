@@ -153,10 +153,6 @@ class RealCamera:
             goal=tuple(selected_goal) if selected_goal is not None else None,
         )
 
-    def mm_to_pixel(self, x, y):
-        # 1. Appliquer la conversion inverse des millimetres en pixels
-        return mm_to_pixel(x, y)
-
     def show_interface(self, estimate, path, goal, robot_detected=None, prediction_active=False,
                        waypoints_passed=None, wheel_speeds=None):
         # Dimensions de la fenetre : zones gauche, droite et panneau inferieur
