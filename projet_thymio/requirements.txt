@@ -1,8 +1,6 @@
 numpy
-scipy
 matplotlib
 pytest
-# Selon les modules :
-# opencv-python   (vision)
-# tdmclient       (controle)
-# jupyter         (notebooks)
+opencv-python   (vision)
+jupyter         (notebooks)
+#tdmclient       (controle) # not needed for the notebook

@@ -30,8 +30,6 @@ import argparse
 import math
 import time
 
-from matplotlib.pylab import record
-
 from filtre.filter_node import FilterNode
 from controle import controller, local_avoidance, messages, thymio
 from controle.fake_modules import FakeCamera, StartOnlyCamera, fake_map, straight_line_plan
