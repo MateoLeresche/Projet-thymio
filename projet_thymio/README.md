@@ -1,3 +1,9 @@
+## For markers
+
+- **Report**: `notebooks/Report.ipynb` (already run, with its outputs). It outlines the team and who did what, the environment, the theory and parameters for each module, the results and the conclusion.
+- **Full project run**: `controle/main.py`, the main loop linking camera → Kalman filter → A* planning → path tracking + local avoidance → motors.
+
+
 # Projet Thymio – Navigation autonome
 
 Robot Thymio qui va d'un point A à un point B sur une surface blanche délimitée par un carré noir, en évitant les obstacles. Caméra fixe au-dessus du terrain (QR code sur le Thymio).
