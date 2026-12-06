@@ -30,7 +30,6 @@ import argparse
 import math
 import time
 
-from arrow import now
 from matplotlib.pylab import record
 
 from filtre.filter_node import FilterNode
