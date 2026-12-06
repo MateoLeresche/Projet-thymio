@@ -1,6 +1,6 @@
 ## For markers
 
-- **Report**: `notebooks/Report.ipynb` (already run, with its outputs). It outlines the team and who did what, the environment, the theory and parameters for each module, the results and the conclusion.
+- **Report**: `notebooks/Group_T44_report.ipynb` (already run, with its outputs). It outlines the team and who did what, the environment, the theory and parameters for each module, the results and the conclusion.
 - **Full project run**: `controle/main.py`, the main loop linking camera → Kalman filter → A* planning → path tracking + local avoidance → motors.
 
 
